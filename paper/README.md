@@ -1,51 +1,33 @@
-# Editable paper
+# Paper
 
-`paper.qmd` is the source of the revised article. Quarto compiles it through
-Typst to PDF, and also generates a self-contained HTML version with equations,
-links, and a table of contents. The original PDF and recovered Overleaf source
-remain available as historical material.
+`paper.qmd` is the editable source. Quarto compiles it with Typst to PDF and
+produces self-contained HTML with equations, citations, and a table of contents.
 
 ## Build
 
-Use Quarto **1.11.9** (which includes Typst) and the repository's locked Python
-environment. Install Quarto from https://quarto.org/docs/get-started/ if needed.
-
-From the repository root:
+Install [Quarto 1.11.9](https://quarto.org/docs/get-started/), then run from the
+repository root:
 
 ```sh
 uv sync --locked
 uv run python paper/build.py
 ```
 
-The builder uses an installed `quarto`, or the ignored local compiler under
-`.tools/quarto/` when present. It recalculates the exact binomial audit from
-`historical-results.json`, renders both formats, and updates:
+This updates `paper.pdf` and `paper.html` at the repository root. The builder
+uses an installed `quarto`, or `.tools/quarto/bin/quarto` when present.
+CI uses the same pinned release and uploads both formats as an artifact.
 
-- `docs/electoral-college-paper-revised.pdf`
-- `docs/electoral-college-paper.html`
+The build calculates exact binomial statistics from `results.json`; it does not
+run the election simulations. That file contains reported summaries, not raw
+trial logs. The paper documents the resulting reproducibility limits.
 
-It does **not** run the election simulations. Editing prose therefore does not
-trigger expensive experiments. The paper references the recovered original
-figures directly. Updating a citation is reflected at the next build.
-The archive is kept as a historical reference and is not overwritten by experiments. The JSON stores historical summaries, not new experiment output.
+## Edit
 
-After the first build, `quarto preview paper` provides a live preview when Quarto
-is on your PATH. Styling is limited to `_quarto.yml`, `style.typ`, `typst-template.typ`, and `style.css`.
-Add or correct citations in `references.bib`. Consult `revision-notes.md` for the
-scientific corrections, source checks, and remaining limitations.
+Edit prose in `paper.qmd`, citations in `references.bib`, and selected figures
+in `figures/`. Styling lives in `_quarto.yml`, `style.typ`,
+`typst-template.typ`, and `style.css`. Use `quarto preview paper` for a live
+preview when Quarto is on your PATH.
 
-CI installs the pinned Quarto release, builds the paper without rerunning
-experiments, and uploads the resulting PDF and HTML as a workflow artifact.
-
-## Where experiment figures belong
-
-The recovered sources live in `archive/2021-overleaf/`. Keep them separate from
-new experiment output. The existing experiment commands already write to the
-repository's `results/` directory, or the directory passed with `--output`.
-
-For a future edition with new results, reference explicitly selected files from
-`results/` in the paper and update the reported statistics and captions together.
-Relative file references or a small build-time copy step are preferable to
-filesystem symlinks: they are portable and work in CI. Automatically replacing
-historical figures with the latest run would mix different experiment versions.
-The present edition intentionally continues to use the archived 2021 figures.
+Experiments write to the repository's ignored `results/` directory, or the path
+passed with `--output`. To update the paper's results, select the corresponding
+figures and update the summary counts and captions together before rebuilding.

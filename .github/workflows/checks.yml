@@ -41,6 +41,6 @@ jobs:
         with:
           name: electoral-college-paper
           path: |
-            docs/electoral-college-paper-revised.pdf
-            docs/electoral-college-paper.html
+            paper.pdf
+            paper.html
           if-no-files-found: error

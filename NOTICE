@@ -1,5 +1,5 @@
 Electoral College Simulation
-Original experiments and paper: Enrico Bianchi, January 2021.
+Experiments and paper: Enrico Bianchi.
 
 The bundled electoral_college/_vendor/apportionment.py is derived from
 Martin Lackner's apportionment library:
@@ -9,5 +9,4 @@ Its original attribution and implementation are retained, with its full
 license in licenses/apportionment-MIT.txt.
 
 The root MIT license applies to the project code. Historical election data
-retain the provenance documented in data/README.md. The original paper is
-preserved without modification in docs/electoral-college-paper.pdf.
+retain the provenance documented in data/README.md.

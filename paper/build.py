@@ -1,4 +1,4 @@
-"""Recalculate the documented statistical audit and render the paper."""
+"""Recalculate the statistical summaries and render the paper."""
 
 import json
 import pathlib
@@ -16,29 +16,26 @@ def scientific(value: float) -> str:
 
 
 def build() -> None:
-    historical = json.loads((DIRECTORY / "historical-results.json").read_text())
-    trials = historical["trials"]
-    wins = historical["biased_reported_wins"]
+    results = json.loads((DIRECTORY / "results.json").read_text())
+    trials = results["trials"]
+    wins = results["biased_reported_wins"]
     test = scipy.stats.binomtest(wins, trials, p=0.5)
     interval = test.proportion_ci(confidence_level=0.95, method="exact")
-    all_wins = historical["illustrative_all_win_trials"]
+    all_wins = results["illustrative_all_win_trials"]
     lower = scipy.stats.binomtest(all_wins, all_wins).proportion_ci(confidence_level=0.95).low
     pvalue = scientific(test.pvalue)
-    original_pvalue = scientific(historical["biased_original_printed_pvalue"])
     text = f"""| Assignment | Reported count | Two-sided p-value |
 | :-- | :-- | --: |
-| Uniform | Not reported | {historical["uniform_reported_pvalue"]:.3f} (original report) |
-| Gaussian | Not reported | {historical["gaussian_reported_pvalue"]:.3f} (original report) |
-| Group-dependent | {wins:,} wins in {trials:,} trials | {pvalue} (recalculated) |
+| Uniform | Not reported | {results["uniform_reported_pvalue"]:.3f} (reported) |
+| Gaussian | Not reported | {results["gaussian_reported_pvalue"]:.3f} (reported) |
+| Group-dependent | {wins:,} wins in {trials:,} trials | {pvalue} (exact test) |
 
-: Historical summaries and a reproducible exact check. {{#tbl-distributions}}
+: Reported summaries and an exact binomial test. {{#tbl-distributions}}
 
 For the biased count, the estimated win rate is {100 * wins / trials:.2f}%,
 with an exact 95% binomial confidence interval of
 {100 * interval.low:.2f}% to {100 * interval.high:.2f}%.
-The recalculated p-value replaces the original printed value
-{original_pvalue}, which does not agree with the stated count.
-This is a calculation from the archived summary, not a new simulation.
+These calculations use the reported summary counts; they do not rerun the simulations.
 
 For perspective, {all_wins:,} wins in {all_wins:,} independent trials would give an exact
 two-sided 95% confidence interval with lower endpoint {100 * lower:.2f}%,
@@ -52,11 +49,8 @@ rather than proving that the true win probability is 100%.
             raise RuntimeError("Install Quarto 1.11.9: https://quarto.org/docs/get-started/")
         quarto = str(local)
     subprocess.run([quarto, "render", str(DIRECTORY), "--to", "all"], check=True)
-    for source, destination in [
-        ("paper.pdf", "electoral-college-paper-revised.pdf"),
-        ("paper.html", "electoral-college-paper.html"),
-    ]:
-        shutil.copy2(DIRECTORY / "_build" / source, DIRECTORY.parent / "docs" / destination)
+    for filename in ["paper.pdf", "paper.html"]:
+        shutil.copy2(DIRECTORY / "_build" / filename, DIRECTORY.parent / filename)
 
 
 if __name__ == "__main__":

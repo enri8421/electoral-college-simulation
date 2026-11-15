@@ -4,10 +4,9 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .DS_Store
-/results/*
-!/results/historical/
+/results/
 
-# Paper intermediates and local compiler (final PDF/HTML in docs are retained).
+# Paper intermediates and local compiler (root paper.pdf and paper.html are retained).
 .tools/
 /paper/_build/
 /paper/_statistics.qmd
