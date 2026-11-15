@@ -1,0 +1,9 @@
+{
+  "source": "archive/2021-overleaf/paper.tex",
+  "trials": 10000,
+  "uniform_reported_pvalue": 0.865,
+  "gaussian_reported_pvalue": 0.787,
+  "biased_reported_wins": 5841,
+  "biased_original_printed_pvalue": 5.579e-47,
+  "illustrative_all_win_trials": 1000
+}

@@ -1,0 +1,39 @@
+[project]
+name = "electoral-college-simulation"
+version = "0.1.0"
+description = "Election simulations and population redistribution with mixed-integer linear programming."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2,<3",
+    "scipy>=1.14,<2",
+    "matplotlib>=3.9,<4",
+    "pulp[highs]>=4.2,<5",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.8,<3",
+]
+
+[dependency-groups]
+dev = ["pyright==1.1.414", "ruff==0.17.5"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+required-version = "==0.17.5"
+line-length = 100
+extend-exclude = ["electoral_college/_vendor"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.pyright]
+include = ["electoral_college", "experiments", "tests", "paper/build.py"]
+exclude = ["electoral_college/_vendor"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+reportUnnecessaryTypeIgnoreComment = true

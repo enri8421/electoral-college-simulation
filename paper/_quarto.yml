@@ -1,0 +1,31 @@
+project:
+  type: default
+  output-dir: _build
+  render:
+    - paper.qmd
+
+bibliography: references.bib
+link-citations: true
+lang: en-GB
+number-sections: true
+execute:
+  enabled: false
+
+format:
+  typst:
+    papersize: a4
+    fontsize: 11pt
+    mainfont: Libertinus Serif
+    margin:
+      x: 22mm
+      top: 21mm
+      bottom: 21mm
+    include-in-header: style.typ
+    template-partials:
+      - typst-template.typ
+  html:
+    theme: cosmo
+    toc: true
+    format-links: false
+    embed-resources: true
+    css: style.css

@@ -1,0 +1,312 @@
+---
+title: "Population Geography and Indirect Elections"
+subtitle: "Simulation and optimisation in an Electoral College model"
+author: Enrico Bianchi
+date: 2026-11-15
+date-format: "D MMMM YYYY"
+abstract: |
+  The geographic distribution of voters can affect a two-stage election even
+  when aggregate political preferences remain unchanged. This study combines
+  a five-group stochastic voting model, population-based apportionment, and a
+  mixed-integer redistribution model to examine that mechanism. It revisits
+  synthetic experiments and a historical illustration constructed from US
+  presidential election data for 2004-2020. The archived results suggest that
+  concentrating groups with different voting probabilities can substantially
+  change modelled electoral outcomes. The optimisation objective is an expected
+  vote-margin surrogate, rather than the probability of winning itself. This
+  revised edition clarifies the formulation, corrects an exact binomial
+  calculation, and distinguishes historical simulation reports from newly
+  verified calculations. The experiments are theoretical illustrations, not
+  election forecasts or evidence of a guaranteed outcome.
+---
+
+::: {.content-visible when-format="html"}
+[Download this edition (PDF)](electoral-college-paper-revised.pdf) ·
+[Original 2021 report (PDF)](electoral-college-paper.pdf)
+:::
+
+*Original study: January 2021. This edition revises the presentation and audits
+specific mathematical and statistical claims; it does not report a new full
+Monte Carlo reproduction of the 2021 experiments.*
+
+# Introduction
+
+An indirect election aggregates votes within geographic units before combining
+their electoral weights. Consequently, identical national preferences need not
+produce identical electoral outcomes when their geographic distribution
+changes. The relationship between preference geography and Electoral College
+outcomes has a substantial theoretical history [@hinich1974].
+
+The US presidency provides a familiar example. The Electoral College has 538
+electors, and 270 votes constitute a majority. Most states use a statewide
+winner-take-all rule; Maine and Nebraska also allocate votes by congressional
+district. Each state's allocation includes two electors corresponding to its
+senators, so electoral weights are not strictly proportional to population
+[@nara]. The model below deliberately abstracts from several of these details.
+
+This article revisits the experiments reported in the original 2021 study
+[@bianchi2021]. It asks how an imposed
+population distribution affects a simplified two-stage election, and whether
+redistributing one voter group can improve an expected-margin objective. The
+contribution is an accessible computational illustration linking simulation,
+apportionment, and mixed-integer optimisation. The construction makes its assumptions explicit so that the mechanism can be
+studied separately from a forecast of a real election.
+
+# A two-stage voting model
+
+## Population and voting probabilities
+
+Consider $N$ voters distributed across $n$ states, with $k$ representatives in the
+second-stage election. Voters belong to five groups. For consistent notation,
+let their probabilities of supporting the designated candidate be
+
+$$
+(q_1,q_2,q_3,q_4,q_5)=(0.2,0.4,0.5,0.6,0.8).
+$$
+
+Let $X_{rj}$ denote the number of voters in group $r$ and state $j$. Individual
+votes are sampled independently conditional on group membership. State $j$
+awards its $p_j$ representatives to its local winner; a local tie splits that
+weight equally. The archived implementation counts a national electoral tie
+against the candidate whose wins it records. Where an experiment reports the
+complementary outcome, that convention must also be remembered.
+
+Synthetic experiments use $N=50{,}005$, with 10,001 voters per group, $n=50$
+states, and $k=401$ representatives. Equal group sizes imply an expected
+national vote share of one half. The popular-vote winner is also symmetric
+between candidates because complementary groups have matching sizes and $N$
+is odd. Neither observation establishes that the direct and indirect systems
+choose the same winner in a given trial.
+
+## Apportionment
+
+For the synthetic nation, representatives are assigned in proportion to state
+population using D'Hondt's method, also known as Jefferson's method
+[@balinski1978]. A divisor description is
+
+$$
+p_j = \left\lfloor\frac{\lvert C_j\rvert}{d}\right\rfloor,
+\qquad \sum_{j=1}^{n}p_j=k,
+$$ {#eq-apportionment}
+
+where $C_j$ is the population of state $j$ and $d>0$ is a suitable divisor.
+At a tied cutoff, an explicit tie-breaking rule is needed to allocate exactly
+$k$ seats. The repository retains the historical implementation adapted from
+@lackner, including its tie-breaking behaviour.
+
+The largest-remainder method is another possible rule. Its Alabama paradox
+illustrates that an apportionment choice can have consequences of its own
+[@janson2012]. Using Jefferson's method here specifies the experiment; it is
+not a claim that the rule is uniquely fair or that it reproduces the actual
+US allocation procedure.
+
+# Distribution experiments
+
+## Assignment mechanisms
+
+The original experiments considered three ways of assigning voters to states:
+
+1. **Uniform:** each voter independently chooses one of the 50 states with
+   equal probability.
+2. **Gaussian:** a state index is drawn from a normal distribution with mean
+   $\lfloor n/2\rfloor$ and standard deviation $n/6$, rounded, and clipped to
+   the valid index range. This varies state sizes without giving the state
+   labels a geographic interpretation.
+3. **Group-dependent:** one group follows a different assignment rule. In the
+   archived code, a uniformly assigned member of that group has a 25% chance
+   of being reassigned to a uniformly chosen state in the first half.
+
+For an even number of states, the third rule gives a member of the biased group
+probability $0.75(0.5)+0.25=0.625$ of living in the first half, rather than 0.5.
+This is a 12.5 percentage-point increase, or a 25% relative increase. The archived
+comparison and optimisation scripts bias different group indices, so the
+reported count below is presented without an unverified directional party label.
+
+## Historical reports and an exact statistical check
+
+Each distribution comparison used 10,000 trials. The original paper reported
+uniform and Gaussian binomial-test p-values of 0.865 and 0.787. These are
+historical summaries: the underlying win counts for those two cases were not
+archived in the paper. It also reported 5,841 wins for one candidate in the
+biased case. This count permits an independent check using the exact two-sided
+binomial test under $H_0:\theta=0.5$ [@scipy].
+
+{{< include _statistics.qmd >}}
+
+A large p-value does not demonstrate that two electoral systems are
+statistically equivalent. These tests assess whether the indirect rule's win
+probability differs from one half under a specified simulation design. A direct
+comparison of voting systems would additionally record both winners in each
+trial and estimate their disagreement frequency. Conversely, the small p-value
+for the reported biased count is evidence against the fair-coin null for that
+run; it does not identify a universal effect of residential concentration.
+
+# A redistribution model
+
+## Expected margins, not winning probabilities
+
+Keep the first four groups fixed and let $z_j\geq0$ be the number of fifth-group
+voters assigned to state $j$, with total $N_5$. The expected excess of the
+designated candidate's votes over half the state population is
+
+$$
+\begin{aligned}
+\Delta_j(z_j)&=\sum_{r=1}^{4}(q_r-0.5)X_{rj}+(q_5-0.5)z_j=h_j+0.3z_j,\\
+h_j&=-0.3X_{1j}-0.1X_{2j}+0.1X_{4j}.
+\end{aligned}
+$$ {#eq-margin}
+
+The expected difference between the two candidates' vote totals is
+$2\Delta_j$. 
+
+This quantity is not a probability. The probability of winning also depends
+on the distribution and variance of the vote total. Maximising an unnormalised
+expected margin is therefore a tractable surrogate, not an exact formulation
+of electoral victory probability.
+
+## Formulation implemented in the repository
+
+Let $e_j\in\{0,1\}$ indicate that state $j$ is excluded from the coalition whose
+margin is protected. A reconstruction matching the archived implementation is
+
+$$
+\begin{aligned}
+\operatorname{maximise}\quad &m\\
+\text{subject to}\quad
+&\sum_{j=1}^{n}z_j=N_5,\\
+&\sum_{j=1}^{n}p_j e_j\leq\lfloor k/2\rfloor,\\
+&h_j+0.3z_j+H_j e_j\geq m &&(j=1,\ldots,n),\\
+&z_j\geq0,\quad e_j\in\{0,1\},\quad m\geq0.
+\end{aligned}
+$$ {#eq-model}
+
+For $e_j=0$, the margin in state $j$ must be at least $m$. For $e_j=1$, the
+big-$M$ term relaxes that requirement. The objective protects the smallest
+expected margin among the non-excluded states. The population constraint conserves the total number of fifth-group voters.
+The variables $z_j$ remain continuous in this historical model.
+
+The selected coalition carries at least $\lceil k/2\rceil$ representatives.
+For the synthetic $k=401$, this means at least 201. **For the US total of 538,
+however, it permits a coalition with only 269 votes.** A strict-majority variant
+would instead limit the US exclusion budget to 268, through the constraint
+
+$$
+\sum_j p_j e_j\leq k-\bigl(\lfloor k/2\rfloor+1\bigr),
+$$ {#eq-majority}
+
+The current implementation uses PuLP and HiGHS [@pulp; @highs]. Bounds implied by
+population conservation tighten the original large-constant formulation
+without changing its feasible solutions; details are in the companion code.
+After solving, each $z_j$ is rounded independently to a whole number. This can
+slightly change the total population. Requiring integer $z_j$ in a future
+formulation would avoid that approximation.
+
+# Numerical illustrations from the original study
+
+The following figures and percentages are retained from @bianchi2021. They are
+historical records, not results regenerated with the current solver and library
+versions. Raw trial logs are unavailable, so the summaries should not be
+interpreted more precisely than the original evidence permits.
+
+## Synthetic redistribution
+
+The original study reported a rise in the designated candidate's simulated win
+rate from 43.3% to 100% after redistribution. It also reported all observed wins
+when that candidate's fifth group was reduced from 10,001 to 7,501 voters, an
+approximately 25% reduction. These observations illustrate the potential
+importance of spatial allocation within the model. They do not establish a
+probability-one outcome.
+
+::: {#fig-synthetic layout-ncol=2}
+![Before redistribution](archive/2021-overleaf/figures/synthetic-before.png){fig-alt="Original synthetic plot before redistribution: the first group is blue and the fifth group is red."}
+
+![After redistribution](archive/2021-overleaf/figures/synthetic-after.png){fig-alt="Original synthetic plot after redistribution, showing a changed distribution of the fifth group."}
+
+Archived synthetic illustrations. Only the first group (blue) and fifth group
+(red) are shown; intermediate groups are omitted. The horizontal axis is the
+state index, and the vertical axis counts voters in the plotted groups.
+:::
+
+The synthetic experiment also reapportions representatives after redistribution.
+Because @eq-model optimises against the *initial* electoral weights, its
+coalition constraint does not guarantee the same coalition under the new
+weights. The subsequent simulation is essential to evaluating that scenario.
+
+## A historical US illustration
+
+The US example constructs a $5\times51$ population matrix from Republican and
+Democratic vote totals for the five presidential elections from 2004 through
+2020, treating the District of Columbia as an electoral unit. The FEC provides
+an authoritative collection of historical results [@fec]. The repository keeps
+the original extracted inputs and their recorded source links; the extraction
+has not been independently re-audited for this edition.
+
+The construction is heuristic. In each state and year, unmatched votes are
+assigned to an extreme group, while the smaller of the two vote totals is split
+in proportions $1/4,1/2,1/4$ across the three middle groups. Contributions are
+summed across years and scaled by 1/5000 before rounding. Thus, these groups are
+neither demographic estimates nor literal counts of the original electorate.
+
+The original paper reported a 98.8% Democratic win rate within this constructed
+model before redistribution, followed by nearly all reported wins for the
+Republican candidate after reallocating the fifth group. These are model
+frequencies, not estimates of either party's probability of winning a real
+presidential election. The historical example keeps its electoral weights fixed.
+
+::: {#fig-us layout-ncol=2}
+![Before redistribution](archive/2021-overleaf/figures/us-before.png){fig-alt="Original historical-model population by state before redistribution, with five groups coloured from blue to red."}
+
+![After redistribution](archive/2021-overleaf/figures/us-after.png){fig-alt="Original historical-model population by state after redistribution."}
+
+Archived historical-model illustrations. All five groups are shown, from blue
+through grey to red in ascending voting-probability order. The horizontal axis
+follows the bundled state ordering; the vertical axis counts scaled model voters.
+:::
+
+The reported largest increases in fifth-group population share occurred in
+Minnesota, Wisconsin, Michigan, Virginia, and Pennsylvania. This ordering is a
+description of the archived optimisation output. It is not a validated list of
+future competitive states or evidence that the population model captures
+causal electoral behaviour.
+
+# Interpretation and reproducibility
+
+The central lesson is structural: a two-stage election can respond to the
+geographic distribution of preferences even when aggregate preferences are held
+fixed. The experiments illustrate this mechanism under explicitly specified
+probabilities, population assignments, and electoral weights.
+
+Several assumptions limit the conclusions. Votes are independent conditional
+on five fixed probabilities; residential assignment is exogenous; turnout,
+third-party voting, correlated shocks, and migration constraints are absent.
+The historical model simplifies district exceptions and cannot recover
+individual voting propensities from aggregate election returns. Its rounding,
+tie handling, fixed-weight optimisation, and margin surrogate introduce further
+differences from an exact electoral-probability model.
+
+A rigorous extension would record paired popular-vote and electoral winners,
+report uncertainty across independent runs, enforce a strict electoral majority,
+and compare the continuous surrogate with an integer, population-conserving
+formulation. Those changes would constitute a new experiment rather than an
+editorial reproduction of the 2021 study.
+
+The companion repository is
+[electoral-college-simulation](https://github.com/enri8421/electoral-college-simulation).
+It contains the model, three experiment entry points, historical inputs, original
+figures, the original PDF, and the recovered Overleaf sources. The old `MLP`
+repository URL redirects to the renamed project. Dependencies are locked with
+uv; the experiments retain default seed 2. Fixed seeds alone do not ensure
+identical solutions across solver, dependency, and platform changes.
+
+This edition is maintained as Quarto source with Typst PDF output. The build
+recalculates only the exact statistical audit from the archived count; it does
+not rerun the simulations. A detailed change record and source audit accompany
+the paper. The original report remains preserved as the reference for the
+historical claims.
+
+{{< pagebreak >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
