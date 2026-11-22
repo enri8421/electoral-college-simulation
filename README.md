@@ -96,10 +96,10 @@ the simulations. See [paper setup](paper/README.md) for details.
 ## Development
 
 ```sh
-uv run ruff check --extend-select COM812 .
-uv run ruff format --check .
-uv run pyright
-uv run python -W error::FutureWarning -m unittest discover -s tests -v
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pyright
+uv run --locked python -W error::FutureWarning -m unittest discover -s tests -v
 ```
 
 Python 3.12, dependency versions, formatting, type checks, and CI are configured
