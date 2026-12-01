@@ -72,4 +72,4 @@ def from_historical_results(results: npt.NDArray[np.float64]) -> tuple[Populatio
 
 def sizes(population: Population) -> list[int]:
     """Count voters in each state."""
-    return [sum(column) for column in zip(*population)]
+    return [sum(column) for column in zip(*population, strict=True)]

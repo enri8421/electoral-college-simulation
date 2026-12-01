@@ -98,8 +98,8 @@ the simulations. See [paper setup](paper/README.md) for details.
 ```sh
 uv run --locked ruff check .
 uv run --locked ruff format --check .
-uv run --locked pyright
-uv run --locked python -W error::FutureWarning -m unittest discover -s tests -v
+uv run --locked ty check
+uv run --locked pytest
 ```
 
 Python 3.12, dependency versions, formatting, type checks, and CI are configured

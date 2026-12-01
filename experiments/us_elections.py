@@ -24,7 +24,7 @@ def run(cfg: config.Config) -> None:
     differences = [
         voters[4][i] / sizes[i] - redistributed[4][i] / new_sizes[i] for i in range(len(states))
     ]
-    ordered = [state for _, state in sorted(zip(differences, states))]
+    ordered = [state for _, state in sorted(zip(differences, states, strict=True))]
     print("Largest increases in fifth-group population share:", ", ".join(ordered[:5]))
 
 

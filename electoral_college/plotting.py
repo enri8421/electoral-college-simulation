@@ -17,7 +17,8 @@ def save_population(
     """Save the five voter groups in their original blue-to-red order."""
     fig, ax = plt.subplots(figsize=(9, 4))
     bottom = np.zeros(len(voters[0]))
-    for group, color in zip(voters, ["blue", "lightskyblue", "grey", "lightcoral", "red"]):
+    colors = ["blue", "lightskyblue", "grey", "lightcoral", "red"]
+    for group, color in zip(voters, colors, strict=True):
         ax.bar(range(len(group)), group, bottom=bottom, color=color)
         bottom += group
     ax.set(xlabel="State index", ylabel="Simulated voters")

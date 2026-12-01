@@ -1,12 +1,24 @@
+# Python
 .venv/
 __pycache__/
 *.py[cod]
+
+# Tool caches
 .ruff_cache/
 .pytest_cache/
-.DS_Store
-/results/
 
-# Paper intermediates and local compiler (root paper.pdf and paper.html are retained).
+# Secrets (pydantic-settings reads .env)
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Project
+/results/
+# Paper intermediates and local compiler (root paper.pdf and paper.html are retained)
 .tools/
 /paper/_build/
 /paper/_statistics.qmd

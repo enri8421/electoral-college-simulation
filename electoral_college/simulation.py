@@ -25,4 +25,4 @@ def simulate(
             electoral_votes += seats / 2
         elif votes > sizes[state] / 2:
             electoral_votes += seats
-    return int(round(electoral_votes / sum(representatives)))
+    return round(electoral_votes / sum(representatives))
